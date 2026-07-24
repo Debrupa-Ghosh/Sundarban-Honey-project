@@ -1,0 +1,37 @@
+.register-card {
+  max-width: 550px;
+}
+
+.role-toggle {
+  display: flex;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius-full);
+  padding: 4px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-light);
+}
+
+.role-btn {
+  flex: 1;
+  padding: 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.role-btn.active {
+  background: var(--color-secondary);
+  color: var(--text-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.seller-fields {
+  overflow: hidden;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-light);
+  margin-top: 1.5rem;
+}

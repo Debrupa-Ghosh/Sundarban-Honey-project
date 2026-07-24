@@ -1,0 +1,24 @@
+.honeycomb-bg {
+  background-color: var(--bg-dark);
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='103.92' viewBox='0 0 60 103.92' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 17.32v34.64L30 69.28 0 51.96V17.32L30 0zM15 25.98l-15 8.66v17.32l15 8.66 15-8.66v-17.32l-15-8.66zm30 51.96l-15 8.66v17.32l15 8.66 15-8.66v-17.32l-15-8.66z' fill='%23C89B3C' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.hexagon {
+  width: 100px;
+  height: 115.47px;
+  background-color: var(--color-secondary);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hexagon-inner {
+  width: 96px;
+  height: 110px;
+  background-color: var(--bg-primary);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
