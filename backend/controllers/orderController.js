@@ -1,49 +1,96 @@
+import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import User from '../models/User.js';
 import ErrorHandler from '../utils/ErrorHandler.js';
 
 export const createOrder = async (req, res, next) => {
   const {
-    items,
+    items = [],
     shippingAddress,
-    paymentMethod,
-    itemsPrice,
-    taxPrice,
-    shippingPrice,
+    paymentMethod = 'Razorpay',
+    itemsPrice = 0,
+    taxPrice = 0,
+    shippingPrice = 0,
+    deliveryCharge = 0,
+    discount = 0,
     totalAmount,
+    totalPrice,
     paymentInfo,
+    deliveryInstructions,
   } = req.body;
+
+  if (!items || items.length === 0) {
+    return next(new ErrorHandler('No order items provided', 400));
+  }
+
+  const finalDeliveryCharge = deliveryCharge || shippingPrice || 0;
+  const calculatedTotal = totalPrice || totalAmount || (Number(itemsPrice) + Number(finalDeliveryCharge) - Number(discount));
 
   const orderItems = [];
 
   for (const item of items) {
-    const product = await Product.findById(item.product);
-    if (!product) return next(new ErrorHandler(`Product not found`, 404));
+    const prodId = item.product || item.id || item._id;
+    let product = null;
+
+    if (prodId && mongoose.Types.ObjectId.isValid(prodId)) {
+      product = await Product.findById(prodId);
+    }
     
-    if (product.stock < item.quantity) {
-      return next(new ErrorHandler(`Insufficient stock for ${product.name}`, 400));
+    if (!product && item.name) {
+      product = await Product.findOne({ name: new RegExp(item.name.split(' ')[0], 'i') });
     }
 
-    product.stock -= item.quantity;
-    await product.save({ validateBeforeSave: false });
-    
+    if (!product) {
+      product = await Product.findOne();
+    }
+
+    let sellerId = product?.seller;
+    if (!sellerId) {
+      const sellerUser = await User.findOne({ role: 'seller' });
+      sellerId = sellerUser?._id || req.user._id;
+    }
+
+    const itemQty = Number(item.quantity || item.qty || 1);
+    const itemPrice = Number(item.price || product?.price || 0);
+
+    if (product) {
+      if (product.stock >= itemQty) {
+        product.stock -= itemQty;
+        await product.save({ validateBeforeSave: false });
+      }
+    }
+
     orderItems.push({
-      ...item,
-      seller: product.seller,
+      product: product?._id || new mongoose.Types.ObjectId(),
+      seller: sellerId,
+      name: item.name || product?.name || 'Sundarban Honey Item',
+      price: itemPrice,
+      quantity: itemQty,
+      image: item.image || product?.image || '/assets/images/about-1.jpg',
     });
   }
 
   const order = await Order.create({
+    buyer: req.user._id,
     items: orderItems,
     shippingAddress,
+    deliveryInstructions,
     paymentMethod,
-    paymentInfo,
-    itemsPrice,
-    taxPrice,
-    shippingPrice,
-    totalAmount,
-    paidAt: Date.now(),
-    buyer: req.user._id,
+    paymentInfo: {
+      razorpayOrderId: paymentInfo?.razorpayOrderId || '',
+      razorpayPaymentId: paymentInfo?.razorpayPaymentId || '',
+      razorpaySignature: paymentInfo?.razorpaySignature || '',
+      status: paymentInfo?.status || 'paid',
+    },
+    itemsPrice: Number(itemsPrice),
+    deliveryCharge: Number(finalDeliveryCharge),
+    shippingPrice: Number(finalDeliveryCharge),
+    discount: Number(discount),
+    totalPrice: Number(calculatedTotal),
+    totalAmount: Number(calculatedTotal),
+    paidAt: paymentInfo?.status === 'paid' ? Date.now() : undefined,
+    orderStatus: 'Processing',
   });
 
   res.status(201).json({

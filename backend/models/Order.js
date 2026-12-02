@@ -33,6 +33,7 @@ const orderSchema = new mongoose.Schema(
       phone: { type: String, required: true },
     },
     deliveryInstructions: { type: String },
+    paymentMethod: { type: String, default: 'Razorpay' },
     paymentInfo: {
       razorpayOrderId: { type: String },
       razorpayPaymentId: { type: String },
@@ -43,6 +44,8 @@ const orderSchema = new mongoose.Schema(
     deliveryCharge: { type: Number, default: 0 },
     discount: { type: Number, default: 0 },
     totalPrice: { type: Number, required: true },
+    totalAmount: { type: Number },
+    paidAt: { type: Date },
     couponCode: { type: String },
     orderStatus: {
       type: String,

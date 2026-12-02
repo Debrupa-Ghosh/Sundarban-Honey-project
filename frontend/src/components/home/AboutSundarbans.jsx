@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Sparkles, ShieldCheck } from 'lucide-react';
 import './AboutSundarbans.css';
 
 const AboutSundarbans = () => {
@@ -17,6 +18,7 @@ const AboutSundarbans = () => {
     <section className="section about-sundarbans" ref={ref}>
       <div className="container">
         <div className="about-grid">
+          {/* Left: Editorial Story Content */}
           <motion.div 
             className="about-content"
             initial={{ opacity: 0, x: -50 }}
@@ -41,21 +43,54 @@ const AboutSundarbans = () => {
             </p>
           </motion.div>
 
+          {/* Right: Single Featured Image Showcase */}
           <motion.div 
-            className="about-images"
+            className="about-images-single"
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <div className="img-wrapper img-1">
-              <img src="/assets/images/about-1.jpg" alt="Sundarbans Ecosystem" />
-            </div>
-            <div className="img-wrapper img-2">
-              <img src="/assets/images/about-2.jpg" alt="Honey Tradition" />
-            </div>
+            {/* Ambient golden aura & backdrop accent frame */}
+            <div className="single-backdrop-glow"></div>
+            <div className="single-backdrop-frame"></div>
+
+            {/* Featured Traditional Mouyal Harvester Image */}
+            <motion.div 
+              className="single-img-wrapper"
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            >
+              <img 
+                src="/assets/images/about-2.jpg" 
+                alt="Traditional Mouyal Honey Harvesters" 
+              />
+              <div className="single-img-overlay"></div>
+              
+              <div className="single-img-badge">
+                <ShieldCheck size={16} className="badge-icon" />
+                <span>Traditional Mouyal Harvesters</span>
+              </div>
+            </motion.div>
+
+            {/* Floating Luxury Quality Badge */}
+            <motion.div 
+              className="floating-experience-badge"
+              initial={{ scale: 0, rotate: -8 }}
+              animate={isInView ? { scale: 1, rotate: 0 } : { scale: 0, rotate: -8 }}
+              transition={{ duration: 0.6, delay: 0.5, type: 'spring' }}
+            >
+              <div className="badge-icon-box">
+                <Sparkles size={20} />
+              </div>
+              <div className="badge-text-box">
+                <span className="badge-title">100% Wild & Raw</span>
+                <span className="badge-subtitle">Direct from Forest Hives</span>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
 
+        {/* Bottom Stats */}
         <motion.div 
           className="about-stats"
           initial={{ opacity: 0, y: 30 }}

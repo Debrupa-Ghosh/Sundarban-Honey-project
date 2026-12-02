@@ -5,20 +5,18 @@ import {
   getProductById,
   updateProduct,
   deleteProduct,
-  getSellerProducts,
   getFeaturedProducts,
 } from '../controllers/productController.js';
-import { isAuthenticated, isVerifiedSeller } from '../middleware/auth.js';
+import { isAuthenticated, authorizeRoles } from '../middleware/auth.js';
 
 const router = express.Router();
 
 router.get('/', getAllProducts);
 router.get('/featured', getFeaturedProducts);
-router.get('/seller/:sellerId', getSellerProducts);
 router.get('/:id', getProductById);
 
-router.post('/', isAuthenticated, isVerifiedSeller, createProduct);
-router.put('/:id', isAuthenticated, isVerifiedSeller, updateProduct);
-router.delete('/:id', isAuthenticated, deleteProduct);
+router.post('/', isAuthenticated, authorizeRoles('admin'), createProduct);
+router.put('/:id', isAuthenticated, authorizeRoles('admin'), updateProduct);
+router.delete('/:id', isAuthenticated, authorizeRoles('admin'), deleteProduct);
 
 export default router;

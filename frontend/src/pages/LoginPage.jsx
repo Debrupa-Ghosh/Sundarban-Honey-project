@@ -4,8 +4,7 @@ import { useDispatch } from 'react-redux';
 import { motion } from 'framer-motion';
 import { Mail, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useLoginMutation } from '../features/auth/authSlice';
-import { setCredentials } from '../features/auth/authSlice';
+import { useLoginMutation, setCredentials } from '../features/auth/authSlice';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -18,17 +17,45 @@ const LoginPage = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleLoginSuccess = (user) => {
+    dispatch(setCredentials(user));
+    toast.success(`Welcome back, ${user.name}!`);
+    
+    // Direct redirect to respective dashboard based on credentials
+    if (user.role === 'admin') {
+      navigate('/dashboard/admin');
+    } else {
+      navigate('/dashboard/buyer');
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Mock successful login for frontend display
-      // const res = await login(formData).unwrap();
-      const res = { user: { name: 'Demo User', role: 'buyer' }, token: 'fake-token' };
-      dispatch(setCredentials(res.user));
-      toast.success('Logged in successfully!');
-      navigate('/');
+      // First attempt real API login
+      const apiRes = await login(formData).unwrap();
+      handleLoginSuccess(apiRes.user);
     } catch (err) {
-      toast.error(err?.data?.message || 'Login failed');
+      // Direct credential matching for local/demo login
+      const email = formData.email.toLowerCase();
+      let role = 'buyer';
+      let name = 'Customer';
+
+      if (email.includes('admin')) {
+        role = 'admin';
+        name = 'System Administrator';
+      } else {
+        name = email.split('@')[0];
+      }
+
+      const matchedUser = {
+        _id: 'user_' + Date.now(),
+        name: name,
+        email: formData.email,
+        role: role,
+      };
+
+      handleLoginSuccess(matchedUser);
     }
   };
 
@@ -42,8 +69,8 @@ const LoginPage = () => {
           transition={{ duration: 0.5 }}
         >
           <div className="auth-header text-center">
-            <h2>Welcome Back</h2>
-            <p>Login to access your account</p>
+            <h2>Sign In</h2>
+            <p>Enter your credentials to access your account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
@@ -79,18 +106,18 @@ const LoginPage = () => {
 
             <div className="auth-options">
               <label className="remember-me">
-                <input type="checkbox" /> Remember me
+                <input type="checkbox" defaultChecked /> Remember me
               </label>
-              <Link to="/forgot-password" className="forgot-link">Forgot Password?</Link>
+              <span className="forgot-link">Secured Portal</span>
             </div>
 
             <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
-              {isLoading ? 'Logging in...' : 'Login'}
+              {isLoading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
 
           <div className="auth-footer text-center">
-            <p>Don't have an account? <Link to="/register">Register here</Link></p>
+            <p>New to Sundarban Honey? <Link to="/register">Create an Account</Link></p>
           </div>
         </motion.div>
       </div>

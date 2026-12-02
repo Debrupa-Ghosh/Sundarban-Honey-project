@@ -1,7 +1,10 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import { motion, useInView } from 'framer-motion';
 import { ShoppingBag, Star } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { addToCart } from '../../features/cart/cartSlice';
 import './FeaturedProducts.css';
 
 const dummyProducts = [
@@ -14,6 +17,22 @@ const dummyProducts = [
 const FeaturedProducts = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
+  const dispatch = useDispatch();
+
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
+  // Only activated after login as Customer
+  const isCustomer = isAuthenticated && (user?.role === 'buyer' || user?.role === 'customer' || !user?.role);
+
+  const handleAddToCart = (product) => {
+    dispatch(addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      qty: 1
+    }));
+    toast.success(`Added ${product.name} to Your Cart!`);
+  };
 
   return (
     <section className="section featured-products" ref={ref}>
@@ -35,11 +54,19 @@ const FeaturedProducts = () => {
             >
               <div className="product-img-wrapper">
                 <img src={product.image} alt={product.name} />
-                <div className="product-overlay">
-                  <button className="btn btn-primary add-to-cart-btn">
-                    <ShoppingBag size={18} /> Add to Cart
-                  </button>
-                </div>
+                
+                {/* Add to Cart overlay: ONLY rendered and activated after login as Customer */}
+                {isCustomer && (
+                  <div className="product-overlay">
+                    <button 
+                      className="btn btn-primary add-to-cart-btn"
+                      onClick={() => handleAddToCart(product)}
+                    >
+                      <ShoppingBag size={18} /> Add to Cart
+                    </button>
+                  </div>
+                )}
+                
                 <span className="category-badge">{product.category}</span>
               </div>
               <div className="product-info">

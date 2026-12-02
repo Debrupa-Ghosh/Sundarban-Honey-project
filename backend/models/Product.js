@@ -37,7 +37,7 @@ const productSchema = new mongoose.Schema(
     seller: {
       type: mongoose.Schema.ObjectId,
       ref: 'User',
-      required: true,
+      required: false,
     },
     harvestDate: {
       type: Date,
